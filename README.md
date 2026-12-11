@@ -21,8 +21,11 @@ sourcetype="_json" source="*signins.jsonl" session_id=*
 
 ## What happened when I tested it
 
-- The search returned four matches across two runs. In one run, Quinn and Jamie both had two denials followed by a success. I put Quinn first because Splunk showed an unknown device and a different IP from the earlier sign-in. Jamie's IP and device stayed the same, so I'd start by asking Jamie if they initiated the sign-in.
-- Robin's timeline also stood out. A sign-in from an unknown device succeeded before the two denials. I'd still investigate it, but it didn't match this rule because the events happened in the opposite order.
-- I set the search to run every minute. The first window I checked was empty because it ended before the new session started. I checked when Splunk received the data, then refreshed Triggered Alerts and found two scheduled firings. Comparing the result rows from those two firings is still open.
+
+\- The search returned four matches across two runs. In one run, Quinn and Jamie both had two denials followed by a success. I put Quinn first because Splunk showed an unknown device and a different IP from the earlier sign-in. Jamie's IP and device stayed the same, so I'd start by asking Jamie if they initiated the sign-in.
+
+\- Robin's timeline also stood out. A sign-in from an unknown device succeeded before the two denials. I'd still investigate it, but it didn't match this rule because the events happened in the opposite order.
+
+\- I set the search to run every minute. The first window I checked was empty because it ended before the new session started. I checked when Splunk received the data, then refreshed Triggered Alerts and found two scheduled firings. Comparing the result rows from those two firings is still open.
 
 I also worked through a mock phishing report. The email claimed to be from IT, but the sender domain didn't match the help desk. I documented the reported click and the suspicious sign-in in my ticket. I left the connection between them open because I couldn't verify it from the evidence I had.

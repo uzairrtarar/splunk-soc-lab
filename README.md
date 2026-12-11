@@ -1,14 +1,12 @@
 # Splunk SOC Home Lab
 
-I built this lab to practice investigating suspicious Microsoft 365 sign-ins and deciding what I would escalate as a SOC analyst. It runs locally on Windows with Splunk Enterprise and uses fictional accounts and events.
+I'm using Splunk Enterprise on Windows to practice investigating Microsoft 365 sign-ins. I started with a small CSV and looked at each account by hand. Once I had a feel for the logs, I set up a PowerShell simulator so I could run a new case without already knowing which account to look at.
 
-## How it works
+The simulator writes fake sign-ins to a JSON file that Splunk watches. Each run gets a session ID, so I can search one run at a time or test the same search across several runs. The answer key stays in a separate file until I've made my own call.
 
-A PowerShell simulator writes timestamped JSON sign-in events. Splunk continuously monitors the file. Each run gets its own session ID, and the simulator keeps the answer key outside the monitored feed. I use SPL to review timelines and triage results.
+## The MFA search
 
-## Detection
-
-The rule flags an MFA-approved sign-in if at least two MFA denials occurred in the previous 60 seconds for the same lab session, user, source IP, and application. A missing device identifier raises the review priority. I would still verify the activity with the user and look for follow-on activity before making a compromise assessment.
+I wanted to find cases where a sign-in succeeded after two or more MFA denials in the previous 60 seconds. I grouped the events by session, account, IP, and app so the search wouldn't count unrelated attempts together.
 
 ```spl
 sourcetype="_json" source="*signins.jsonl" session_id=*
@@ -16,17 +14,15 @@ sourcetype="_json" source="*signins.jsonl" session_id=*
 | eval denied=if(mfa_result="denied", 1, 0)
 | streamstats time_window=60s sum(denied) AS recent_denials BY session_id user src_ip application
 | where result="success" AND mfa_result="approved" AND recent_denials>=2
-| eval triage_priority=if(device="unknown", "Investigate first", "Verify activity")
+| eval triage_priority=if(device="unknown", "1 - Investigate first", "2 - Verify activity")
+| sort triage_priority
 | table _time session_id user application src_ip device recent_denials triage_priority
 ```
 
-## What I verified
+## What happened when I tested it
 
-- The file monitor picked up new events automatically when I started a second simulator run.
-- The search returned four matches across two completed runs. Each run returned one match with an unknown device and one that needed verification on a familiar device.
-- I scheduled the detection to run every minute. Splunk recorded two fired runs after a fresh simulation on December 11, 2026. I still need to compare the result rows from those runs.
-- In a separate phishing exercise, I documented a suspicious sender domain and kept the link between the email and the sign-in open because the evidence did not establish it.
+- The search returned four matches across two runs. In one run, Quinn and Jamie both had two denials followed by a success. I put Quinn first because Splunk showed an unknown device and a different IP from the earlier sign-in. Jamie's IP and device stayed the same, so I'd start by asking Jamie if they initiated the sign-in.
+- Robin's timeline also stood out. A sign-in from an unknown device succeeded before the two denials. I'd still investigate it, but it didn't match this rule because the events happened in the opposite order.
+- I set the search to run every minute. The first window I checked was empty because it ended before the new session started. I checked when Splunk received the data, then refreshed Triggered Alerts and found two scheduled firings. Comparing the result rows from those two firings is still open.
 
-## Limits
-
-The same-IP and same-application grouping can miss attempts that change either field. An unknown device is a clue, and the underlying sign-in still needs investigation. The thresholds and timing are lab settings.
+I also worked through a mock phishing report. The email claimed to be from IT, but the sender domain didn't match the help desk. I documented the reported click and the suspicious sign-in in my ticket. I left the connection between them open because I couldn't verify it from the evidence I had.

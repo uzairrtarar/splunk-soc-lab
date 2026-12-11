@@ -26,7 +26,7 @@ sourcetype="_json" source="*signins.jsonl" session_id=*
 
 \- Robin's timeline also stood out. A sign-in from an unknown device succeeded before the two denials. I'd still investigate it, but it didn't match this rule because the events happened in the opposite order.
 
-\- I set the search to run every minute. The first window I checked was empty because it ended before the new session started. I checked when Splunk received the data, then refreshed Triggered Alerts and found two scheduled firings. Comparing the result rows from those two firings is still open.
+\- My first scheduled test reported the same Riley Jones sign-in in two consecutive runs. I kept the overlapping search window for denial context and added a filter to report successes only from the final minute. On the retest, the 4:44 p.m. ET run returned two matches, Jamie Lee and Avery Chen, in session `d35831ef418b`. There was no repeat firing at 4:45 p.m.
 
 I also worked through a mock phishing report. The email claimed to be from IT, but the sender domain didn't match the help desk. I documented the reported click and the suspicious sign-in in my ticket. I left the connection between them open because I couldn't verify it from the evidence I had.
 

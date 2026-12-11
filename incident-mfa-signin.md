@@ -18,3 +18,10 @@ sourcetype="_json" source="*signins.jsonl" session_id="d35831ef418b" src_ip="203
 ```
 
 I would escalate this as suspected unauthorized access. I would ask Jamie through a known contact channel whether they initiated the sign-in and approved the MFA prompt, then check Microsoft 365 audit activity after the successful sign-in if those logs were available. The simulation records the sign-in and MFA outcome. It does not establish who approved the prompt or what happened after access.
+
+
+## Follow-up
+
+Jamie’s last observed sign-in in this run was the approval at 4:42:18.163 p.m. ET. I’d keep the case open as suspected MFA fatigue while waiting for Jamie to verify the prompt.
+
+The alert also flagged Avery Chen. I checked Avery’s four SharePoint events. The earlier success, two denials, and final approval all came from `192.0.2.22` on `LT-212`. I’d verify the prompts with Avery at lower priority.

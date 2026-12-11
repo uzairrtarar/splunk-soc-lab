@@ -29,3 +29,15 @@ sourcetype="_json" source="*signins.jsonl" session_id=*
 \- I set the search to run every minute. The first window I checked was empty because it ended before the new session started. I checked when Splunk received the data, then refreshed Triggered Alerts and found two scheduled firings. Comparing the result rows from those two firings is still open.
 
 I also worked through a mock phishing report. The email claimed to be from IT, but the sender domain didn't match the help desk. I documented the reported click and the suspicious sign-in in my ticket. I left the connection between them open because I couldn't verify it from the evidence I had.
+
+
+## Scheduled alert settings
+
+I run the search every minute (`* * * * *`) with earliest `-3m@m` and latest `-1m@m`. For the scheduled version, I add these two lines after the success filter. The first minute of the search provides context. Only successes in the second minute can become results.
+
+```spl
+| addinfo
+| where _time >= info_max_time - 60
+```
+
+I set the alert to trigger once when the search returns at least one result. The **Add to Triggered Alerts** action puts each firing in Splunk’s alert history.

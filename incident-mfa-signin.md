@@ -21,7 +21,7 @@ sourcetype="_json" source="*signins.jsonl" session_id="d35831ef418b" src_ip="203
 | table _time application src_ip device result mfa_result user
 ```
 
-All three events from that IP were Jamie's, so in this run it only hit one account.
+All three events from that IP belonged to Jamie in this run.
 
 ## What I'd do
 

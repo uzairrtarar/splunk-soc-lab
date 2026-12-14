@@ -25,7 +25,7 @@ The same search is saved in [detections/mfa-approval-after-denials.spl](detectio
 
 ## What it found
 
-I ran it by hand over the first two simulator runs (`67c2308b8e49` and `fa3b8257841c`) and got four hits. Riley Jones and Quinn Brooks were on unknown devices. Charlie Diaz was on a known lab device. All of them had two denials before the approval.
+I ran it by hand over the first two simulator runs (`67c2308b8e49` and `fa3b8257841c`) and got four hits. For example, Riley Jones and Quinn Brooks were on unknown devices, and Charlie Diaz was on a known lab device. Each hit had two denials before the approval.
 
 Later I set it up as a scheduled alert. On December 11 it fired at 4:44 p.m. ET for run `d35831ef418b` and flagged Jamie Lee and Avery Chen. Jamie had switched to an unknown device and a new IP right before the denials, so I looked at Jamie first. Avery's IP and device never changed across all four SharePoint events, so that one is lower priority, but I'd still check with Avery about the prompts.
 
@@ -43,6 +43,8 @@ To fix it I kept the two-minute lookback, since I need the earlier denials, but 
 ```
 
 It triggers once when there are any results, and I used **Add to Triggered Alerts** so I could see each firing in Splunk. When I retested, it fired at 4:44 p.m. and didn't fire again at 4:45.
+
+I verified these matches in Splunk. A scored comparison with the simulator's answer key is still pending.
 
 ## What this doesn't cover
 

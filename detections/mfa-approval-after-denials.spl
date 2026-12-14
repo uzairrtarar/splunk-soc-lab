@@ -1,8 +1,4 @@
-``` MFA approval after denials (manual search)
-    Flags a successful, MFA-approved sign-in that follows at least two MFA
-    denials within 60 seconds for the same session, user, source IP, and app.
-    Unknown devices sort first. Built for the synthetic sign-ins from
-    SOC-SignIn-Simulator.ps1. A match is a lead to verify, not proof of compromise. ```
+``` Successful MFA approval after 2+ denials in 60 seconds (same session, user, IP, app). Unknown devices sort first. ```
 sourcetype="_json" source="*signins.jsonl" session_id=*
 | sort 0 _time
 | eval denied=if(mfa_result="denied", 1, 0)

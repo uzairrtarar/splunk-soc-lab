@@ -25,9 +25,35 @@ The same search is saved in [detections/mfa-approval-after-denials.spl](detectio
 
 ## What it found
 
-I ran it by hand over the first two simulator runs (`67c2308b8e49` and `fa3b8257841c`) and got four hits. For example, Riley Jones and Quinn Brooks were on unknown devices, and Charlie Diaz was on a known lab device. Each hit had two denials before the approval.
+When I ran the search over All time in Splunk (times in Eastern), it returned 8 rows across all my runs. Every row had `recent_denials=2`.
+
+Four came back as **1 - Investigate first**. All four were on an unknown device, from 203.0.113.41 or 203.0.113.44:
+
+- riley.jones, Dec 10 at 7:48 p.m., SharePoint
+- quinn.brooks, Dec 10 at 8:10 p.m., M365
+- riley.jones, Dec 11 at 3:53 p.m., Teams, from 203.0.113.44
+- jamie.lee, Dec 11 at 4:42 p.m., M365
+
+The other four came back as **2 - Verify activity** because they were on known lab laptops: charlie.diaz on LT-214, jamie.lee on LT-213 (Dec 10 at 8:11 p.m.), blair.tan on LT-212, and avery.chen on LT-212.
+
+The first time I ran it by hand, over the first two simulator runs (`67c2308b8e49` and `fa3b8257841c`), I got four of these: Riley Jones and Quinn Brooks on unknown devices, and Charlie Diaz and Jamie Lee on known lab devices.
 
 Later I set it up as a scheduled alert. On December 11 it fired at 4:44 p.m. ET for run `d35831ef418b` and flagged Jamie Lee and Avery Chen. Jamie had switched to an unknown device and a new IP right before the denials, so I looked at Jamie first. Avery's IP and device never changed across all four SharePoint events, so that one is lower priority, but I'd still check with Avery about the prompts.
+
+### Jamie's timeline on December 11
+
+I pulled Jamie's sign-ins around the alert to see the order of events:
+
+| Time (ET) | Result | IP | Device |
+|---|---|---|---|
+| 4:42:00 p.m. | Approved | 192.0.2.21 | LT-211 |
+| 4:42:12 p.m. | Denied | 203.0.113.41 | unknown |
+| 4:42:15 p.m. | Denied | 203.0.113.41 | unknown |
+| 4:42:18 p.m. | Approved | 203.0.113.41 | unknown |
+
+The first approval is a normal sign-in from LT-211. Twelve seconds later the same account gets two denials and an approval from a new IP on an unknown device, all within six seconds of each other. That's the pattern the search is built to catch.
+
+Earlier that afternoon, 203.0.113.41 also got an approval at 3:52:44 p.m. and then two denials at 3:52:47 and 3:52:50. The approval came before the denials, so the search correctly didn't fire on it.
 
 Not every suspicious sign-in gets caught. Robin signed in from an unknown device, but the success came before the two denials, so the search skipped it. I'd still look into Robin's denials. It's just not the pattern this search is built for.
 
@@ -44,7 +70,14 @@ To fix it I kept the two-minute lookback, since I need the earlier denials, but 
 
 It triggers once when there are any results, and I used **Add to Triggered Alerts** so I could see each firing in Splunk. When I retested, it fired at 4:44 p.m. and didn't fire again at 4:45.
 
-I verified these matches in Splunk. A scored comparison with the simulator's answer key is still pending.
+I verified all 8 rows in my own Splunk instance. A scored comparison against the simulator's answer key is still pending.
+
+## Screenshots
+
+These are in the `screenshots/` folder:
+
+- `01-detection-all-runs.png`: the detection search over All time, showing all 8 rows
+- `02-jamie-timeline.png`: Jamie's sign-ins around 4:42 p.m. on December 11
 
 ## What this doesn't cover
 

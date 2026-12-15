@@ -51,10 +51,11 @@ $cases = @(
     @{ Name = 'MFA denials with no successful retry'; Review = 'Investigate denials; no successful access observed'; Alternate = $true; Events = @('denied', 'denied') },
     @{ Name = 'Success before the MFA denials'; Review = 'Investigate denials; success came before them'; Alternate = $true; Events = @('approved', 'denied', 'denied') },
     @{ Name = 'Same-device retry without prior MFA prompt'; Review = 'Lower priority based on available evidence'; Alternate = $false; Events = @('not_prompted', 'approved') },
-    @{ Name = 'Same-device approval after repeated denials'; Review = 'Verify with user; habitual device alone does not clear it'; Alternate = $false; Events = @('denied', 'denied', 'approved') }
-) | Get-Random -Count 5
+    @{ Name = 'Same-device approval after repeated denials'; Review = 'Verify with user; habitual device alone does not clear it'; Alternate = $false; Events = @('denied', 'denied', 'approved') },
+    @{ Name = 'Single denial then approval'; Review = 'Below threshold; should NOT alert'; Alternate = $true; Events = @('denied', 'approved') }
+) | Get-Random -Count 6
 
-$selectedUsers = $users | Get-Random -Count 8
+$selectedUsers = $users | Get-Random -Count 9
 $step = 0
 
 foreach ($case in $cases) {
@@ -75,7 +76,7 @@ foreach ($case in $cases) {
     $noiseCount = Get-Random -Minimum 1 -Maximum 5
     1..$noiseCount | ForEach-Object {
         Start-Sleep -Seconds $DelaySeconds
-        $backgroundIndex = Get-Random -Minimum 5 -Maximum 8
+        $backgroundIndex = Get-Random -Minimum 6 -Maximum 9
         $backgroundAddress = '192.0.2.' + (90 + $backgroundIndex)
         $backgroundDevice = 'LT-' + (390 + $backgroundIndex)
         Write-SignIn $selectedUsers[$backgroundIndex] ($applications | Get-Random) $backgroundAddress $backgroundDevice 'success' 'approved' | Out-Null

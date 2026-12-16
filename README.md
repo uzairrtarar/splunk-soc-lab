@@ -91,7 +91,31 @@ To fix it I kept the two-minute lookback, since I need the earlier denials, but 
 
 It triggers once when there are any results, and I used **Add to Triggered Alerts** so I could see each firing in Splunk. When I retested, it fired at 4:44 p.m. and didn't fire again at 4:45.
 
-I verified all 8 rows in my own Splunk instance. A scored comparison against the simulator's answer key is still pending.
+I verified all 8 rows in my own Splunk instance.
+
+### The alert catching a run on its own (December 16)
+
+I left the alert running and started a new run, `6b8e4fdbf164`. At 4:33 p.m. ET the alert fired by itself and caught two users, both with `recent_denials=2`:
+
+- alex.reed from 203.0.113.44 on an unknown device
+- taylor.rao from 192.0.2.23 on LT-213
+
+While checking it I noticed my older alert, "MFA Success After Repeated Denials," fired on the same events. Two alerts for one incident is just noise for whoever's on shift, so I disabled the old one and kept this one.
+
+### Scoring it against the answer key
+
+The simulator writes an answer key for each run, so I compared run `6b8e4fdbf164` against it.
+
+| User | Case | Should alert? | Alerted? |
+|---|---|---|---|
+| alex.reed | Unexpected success after MFA denials | Yes | Yes |
+| taylor.rao | Same-device approval after repeated denials | Yes | Yes |
+| riley.jones | Single denial then approval | No | No |
+| sam.rivera | Success before denials | No | No |
+| charlie.diaz | Same-device retry without prior prompt | No | No |
+| avery.chen | Denials, no success | No | No |
+
+That's 2 for 2 on the ones it should catch and 0 false positives across the 4 it shouldn't. One run is a small sample, but it lines up with everything I saw by hand.
 
 ## Screenshots
 
@@ -100,6 +124,8 @@ I verified all 8 rows in my own Splunk instance. A scored comparison against the
 - [03: pivot on 203.0.113.* showing the five users](screenshots/03-ip-pivot.png)
 - [04a: detection on run cf2ea66262fb, 2 rows](screenshots/04a-negative-control-detection.png)
 - [04b: quinn.brooks with 1 denial and 1 approval, not flagged](screenshots/04b-negative-control-quinn.png)
+- [05a: the scheduled alert firing at 4:33 p.m. on December 16](screenshots/05a-triggered-alert.png)
+- [05b: the alert's results, alex.reed and taylor.rao](screenshots/05b-alert-results.png)
 
 ## What this doesn't cover
 

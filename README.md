@@ -108,4 +108,4 @@ I verified all 8 rows in my own Splunk instance. A scored comparison against the
 - Because I group by IP and app, an attacker who gets denied from one IP and approved from another wouldn't add up. The simulator doesn't do that, so I haven't tested it.
 - The simulator reuses the same fake IPs across runs, so one IP can show up for different users. That's just how the script assigns them, not one attacker, so I keep each write-up to a single run.
 
-I also practiced on a mock phishing report. I kept the click and the MFA activity separate because nothing I had actually tied them together. That write-up isn't done yet, so it isn't in here.
+I also practiced on a mock phishing report. I kept the click and the MFA activity separate because nothing I had actually tied them together. That write-up is in [phishing-case-simulated.md](phishing-case-simulated.md).

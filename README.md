@@ -111,9 +111,9 @@ The simulator writes an answer key for each run, so I compared run `6b8e4fdbf164
 | alex.reed | Unexpected success after MFA denials | Yes | Yes |
 | taylor.rao | Same-device approval after repeated denials | Yes | Yes |
 | riley.jones | Single denial then approval | No | No |
-| sam.rivera | Success before denials | No | No |
-| charlie.diaz | Same-device retry without prior prompt | No | No |
-| avery.chen | Denials, no success | No | No |
+| sam.rivera | Success before the MFA denials | No | No |
+| charlie.diaz | Same-device retry without prior MFA prompt | No | No |
+| avery.chen | MFA denials with no successful retry | No | No |
 
 That's 2 for 2 on the ones it should catch and 0 false positives across the 4 it shouldn't. One run is a small sample, but it lines up with everything I saw by hand.
 
@@ -126,6 +126,8 @@ That's 2 for 2 on the ones it should catch and 0 false positives across the 4 it
 - [04b: quinn.brooks with 1 denial and 1 approval, not flagged](screenshots/04b-negative-control-quinn.png)
 - [05a: the scheduled alert firing at 4:33 p.m. on December 16](screenshots/05a-triggered-alert.png)
 - [05b: the alert's results, alex.reed and taylor.rao](screenshots/05b-alert-results.png)
+- [06: my saved alerts, with the new one enabled and the old duplicate disabled](screenshots/06-alert-config.png)
+- [07: the answer key for run 6b8e4fdbf164](screenshots/07-answer-key.png)
 
 ## What this doesn't cover
 

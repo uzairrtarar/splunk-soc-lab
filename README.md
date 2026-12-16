@@ -25,7 +25,7 @@ The same search is saved in [detections/mfa-approval-after-denials.spl](detectio
 
 ## What it found
 
-When I ran the search over All time in Splunk (times in Eastern), it returned 8 rows across all my runs. Every row had `recent_denials=2`.
+When I ran the search over All time in Splunk on December 14 (times in Eastern), it returned 8 rows across all my runs up to then. Every row had `recent_denials=2`.
 
 Four came back as **1 - Investigate first**. All four were on an unknown device, from 203.0.113.41 or 203.0.113.44:
 
@@ -53,7 +53,7 @@ I pulled Jamie's sign-ins around the alert to see the order of events:
 
 The first approval is a normal sign-in from LT-211. Twelve seconds later the same account gets two denials and an approval from a new IP on an unknown device, all within six seconds of each other. That's the pattern the search is built to catch.
 
-Earlier that afternoon, 203.0.113.41 also got an approval at 3:52:44 p.m. and then two denials at 3:52:47 and 3:52:50. The approval came before the denials, so the search correctly didn't fire on it.
+Earlier that afternoon, 203.0.113.41 also got an approval at 3:52:44 p.m. and then two denials at 3:52:47 and 3:52:50. The approval came before the denials, so the search didn't fire on it. That's a gap, and I come back to it in the pivot below.
 
 Not every suspicious sign-in gets caught. Robin signed in from an unknown device, but the success came before the two denials, so the search skipped it. I'd still look into Robin's denials. It's just not the pattern this search is built for.
 
@@ -117,6 +117,17 @@ The simulator writes an answer key for each run, so I compared run `6b8e4fdbf164
 
 That's 2 for 2 on the ones it should catch and 0 false positives across the 4 it shouldn't. One run is a small sample, but it lines up with everything I saw by hand.
 
+## Ticketed in ServiceNow
+
+To practice the part after the alert, I logged the 203.0.113.x campaign as a ticket in a free ServiceNow developer instance: **INC0010002**, "MFA fatigue campaign - approvals after repeated denials from 203.0.113.0/24."
+
+- **Priority:** I set Impact 1 and Urgency 1, which made it **1 - Critical**. Assignment group is Service Desk.
+- **Scope:** one ticket for all five users instead of five tickets. riley.jones, quinn.brooks, and jamie.lee got approved, so they're likely compromised. drew.patel only got denials, so that's a failed attempt. robin.kim and jamie at 3:52 got approved before the denials, so they go on the review list because my search can't catch that order.
+- **CIA impact (work notes):** Confidentiality high, since three users had valid sessions. Integrity unknown until someone reviews mail rules, file edits, and MFA method changes. Availability, none seen.
+- **Containment (work notes):** revoke sessions and reset passwords for riley, quinn, and jamie, block 203.0.113.0/24, keep an eye on drew, and confirm with the users.
+
+I assigned the ticket and moved it to In Progress. A P1 has a 15-minute response SLA. I opened it at 15:28:07 and it hit the response mark at 15:32:47 (instance time), so under 5 minutes.
+
 ## Screenshots
 
 - [01: detection over All time, all 8 rows](screenshots/01-detection-all-runs.png)
@@ -128,6 +139,8 @@ That's 2 for 2 on the ones it should catch and 0 false positives across the 4 it
 - [05b: the alert's results, alex.reed and taylor.rao](screenshots/05b-alert-results.png)
 - [06: my saved alerts, with the new one enabled and the old duplicate disabled](screenshots/06-alert-config.png)
 - [07: the answer key for run 6b8e4fdbf164](screenshots/07-answer-key.png)
+- [08: INC0010002 when I opened it, with the CIA notes and both P1 SLAs running](screenshots/08-servicenow-incident.png)
+- [09: INC0010002 assigned and In Progress, response SLA completed](screenshots/09-servicenow-sla.png)
 
 ## What this doesn't cover
 

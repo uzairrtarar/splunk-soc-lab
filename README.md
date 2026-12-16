@@ -57,6 +57,27 @@ Earlier that afternoon, 203.0.113.41 also got an approval at 3:52:44 p.m. and th
 
 Not every suspicious sign-in gets caught. Robin signed in from an unknown device, but the success came before the two denials, so the search skipped it. I'd still look into Robin's denials. It's just not the pattern this search is built for.
 
+### Pivoting on the 203.0.113.x range
+
+Since the bad sign-ins kept coming from 203.0.113.x, I searched `src_ip=203.0.113.*` across everything and put it in a table. It came back with 32 events from 203.0.113.40 through .44, touching five users: riley, drew, robin, quinn, and jamie.
+
+- riley (twice), quinn, and jamie at 4:42 matched the detection.
+- drew only got denials and never an approval, so that looks like a failed attempt.
+- robin and jamie at 3:52 got approved first and denied after. The search doesn't catch that order, which is a real gap.
+
+If this were a real environment, I'd treat it as one campaign: block the range and open one incident covering all five users instead of five separate tickets. In the lab I keep in mind that the simulator reuses these IPs across runs, so it's a drill, not proof of one attacker.
+
+### Negative control (December 16)
+
+The original simulator never sent exactly one denial before an approval, so I couldn't tell if the rule would stay quiet below the threshold. I added a "Single denial then approval" case and did a fresh run, `cf2ea66262fb`, with six cases.
+
+Scoped to that run, the detection returned 2 rows, both with `recent_denials=2`:
+
+- charlie.diaz from 203.0.113.42 on an unknown device
+- taylor.rao from 192.0.2.24 on LT-214
+
+quinn.brooks got one denial and one approval from 203.0.113.45 in the same run, and the search did not flag it. That's what I wanted to see: one denial isn't enough to fire.
+
 ## Turning it into an alert
 
 The first time I scheduled it, Riley's sign-in fired the alert twice in a row. I was searching the last two minutes every minute, so the same approval landed in two runs.
@@ -74,14 +95,16 @@ I verified all 8 rows in my own Splunk instance. A scored comparison against the
 
 ## Screenshots
 
-These are in the `screenshots/` folder:
-
-- `01-detection-all-runs.png`: the detection search over All time, showing all 8 rows
-- `02-jamie-timeline.png`: Jamie's sign-ins around 4:42 p.m. on December 11
+- [01: detection over All time, all 8 rows](screenshots/01-detection-all-runs.png)
+- [02: Jamie's sign-ins around 4:42 p.m. on December 11](screenshots/02-jamie-timeline.png)
+- [03: pivot on 203.0.113.* showing the five users](screenshots/03-ip-pivot.png)
+- [04a: detection on run cf2ea66262fb, 2 rows](screenshots/04a-negative-control-detection.png)
+- [04b: quinn.brooks with 1 denial and 1 approval, not flagged](screenshots/04b-negative-control-quinn.png)
 
 ## What this doesn't cover
 
-- The simulator never sends exactly one denial before an approval, so I can't say yet whether two is the right threshold.
+- The search only catches denials that come before the approval. An approval followed by denials (robin and jamie at 3:52) slips through.
+- I tested one denial and it stayed quiet, but I haven't tuned the threshold beyond that.
 - Because I group by IP and app, an attacker who gets denied from one IP and approved from another wouldn't add up. The simulator doesn't do that, so I haven't tested it.
 - The simulator reuses the same fake IPs across runs, so one IP can show up for different users. That's just how the script assigns them, not one attacker, so I keep each write-up to a single run.
 
